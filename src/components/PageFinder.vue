@@ -77,9 +77,8 @@ export default {
         >
           <span class="overflow">
             <template v-if="article.internalID">
-              <b>{{ article.internalID }}</b
-              >:</template
-            >
+              <b>{{ article.internalID }}</b>:
+            </template>
             {{ article.title }}
           </span>
         </a>
