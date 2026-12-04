@@ -80,6 +80,10 @@ func intermediateDocToMarkdown(doc *html.Node) string {
 				tag = "featured/picture-left"
 			case "right":
 				tag = "featured/picture-right"
+			case "gallery":
+				tag = "photo-slide"
+			case "side-by-side":
+				tag = "side-by-side-photo"
 			default:
 				tag = "picture"
 			}
@@ -96,6 +100,12 @@ func intermediateDocToMarkdown(doc *html.Node) string {
 			}
 			if image.Focus != "" {
 				attrs["focus"] = image.Focus
+			}
+			if image.Size != "" {
+				attrs["size"] = image.Size
+			}
+			if image.CaptionStyle != "" {
+				attrs["caption-style"] = image.CaptionStyle
 			}
 
 			xhtml.ReplaceWith(dataEl, &html.Node{

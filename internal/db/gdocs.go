@@ -72,14 +72,16 @@ func (em *Embed) UnmarshalJSON(data []byte) error {
 }
 
 type EmbedImage struct {
-	Path        string `json:"path"`
-	Credit      string `json:"credit"`
-	Caption     string `json:"caption"`
-	Description string `json:"description"`
-	Width       int    `json:"width"`
-	Height      int    `json:"height"`
-	Kind        string `json:"kind"`
-	Focus       string `json:"focus,omitzero"`
+	Path         string `json:"path"`
+	Credit       string `json:"credit"`
+	Caption      string `json:"caption"`
+	Description  string `json:"description"`
+	Width        int    `json:"width"`
+	Height       int    `json:"height"`
+	Kind         string `json:"kind"`
+	Focus        string `json:"focus,omitzero"`
+	Size         string `json:"size,omitzero"`
+	CaptionStyle string `json:"caption_style,omitzero"`
 }
 
 type Embeds []Embed

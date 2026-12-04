@@ -341,6 +341,13 @@ func createIntermediateDoc(docHTML *html.Node) (
 ) {
 	// Now collect the embeds array and metadata
 	tableN := 0
+	var openGroup string
+	var groupTail *html.Node
+	closeGroup := func() {
+		closer := newDataTag(dtSpotlightText, "{{</"+groupShortcodes[openGroup]+">}}")
+		groupTail.Parent.InsertBefore(closer, groupTail.NextSibling)
+		openGroup = ""
+	}
 	for tbl := range tableaux.Tables(docHTML) {
 		tableN++
 		switch label := tbl.Label(); label {
@@ -417,6 +424,14 @@ func createIntermediateDoc(docHTML *html.Node) (
 			default:
 				kind = "all"
 			}
+			if openGroup != "" && !followsNode(groupTail, tbl.Node) {
+				warnings = append(warnings, fmt.Sprintf(
+					"Table #%d: %s has no end table, so it was closed before this photo", tableN, openGroup))
+				closeGroup()
+			}
+			if openGroup != "" && kind == "all" {
+				kind = openGroup
+			}
 			imageEmbed := processImage(tbl.Cells, kind)
 			if imageEmbed.Path == "" {
 				tbl.RemoveFromParent()
@@ -431,18 +446,41 @@ func createIntermediateDoc(docHTML *html.Node) (
 				if kind == "spl" {
 					embeds.DropLast()
 				}
+				if kind == openGroup {
+					groupTail = data
+				}
 			}
 
-		case "vertical-video", "vertical-video-left", "vertical-video-right":
+		case "gallery", "side by side", "side-by-side":
+			if openGroup != "" {
+				warnings = append(warnings, fmt.Sprintf(
+					"Table #%d: %s starts before the previous %s ends", tableN, label, openGroup))
+				closeGroup()
+			}
+			openGroup = strings.ReplaceAll(label, " ", "-")
+			groupTail = newDataTag(dtSpotlightText, "{{<"+groupShortcodes[openGroup]+">}}")
+			tbl.ReplaceWith(groupTail)
+
+		case "end gallery", "end side by side", "end side-by-side":
+			group := strings.ReplaceAll(strings.TrimPrefix(label, "end "), " ", "-")
+			if group != openGroup {
+				warnings = append(warnings, fmt.Sprintf(
+					"Table #%d: %s has no matching start table", tableN, label))
+				tbl.RemoveFromParent()
+				break
+			}
+			tbl.RemoveFromParent()
+			closeGroup()
+
+		case "vertical video", "vertical video left", "vertical video right",
+			"vertical-video", "vertical-video-left", "vertical-video-right":
 			attrs := map[string]string{
 				"url":         strings.TrimSpace(xhtml.TextContent(tbl.Value("url"))),
 				"description": xhtml.TextContent(tbl.Value("description")),
 				"caption":     xhtml.TextContent(tbl.Value("caption")),
 				"credit":      xhtml.TextContent(tbl.Value("credit")),
 			}
-			if align, ok := strings.CutPrefix(label, "vertical-video-"); ok {
-				attrs["align"] = align
-			}
+			attrs["align"] = labelSide(label)
 			maps.DeleteFunc(attrs, func(k, v string) bool {
 				return v == ""
 			})
@@ -464,18 +502,19 @@ func createIntermediateDoc(docHTML *html.Node) (
 			tbl.ReplaceWith(container)
 			xhtml.UnnestChildren(container)
 
-		case "pull-quote", "pull-quote-left", "pull-quote-right",
-			"pullquote", "pullquote-left", "pullquote-right":
+		case "pull quote", "pull quote left", "pull quote right",
+			"pull-quote", "pull-quote-left", "pull-quote-right",
+			"pullquote", "pullquote left", "pullquote right",
+			"pullquote-left", "pullquote-right":
 			quote := strings.TrimSpace(xhtml.TextContent(tbl.Value("quote")))
 			if quote == "" {
 				tbl.RemoveFromParent()
 				warnings = append(warnings, fmt.Sprintf("Table #%d: missing pull quote", tableN))
 				break
 			}
-			_, side, _ := strings.Cut(label, "quote-")
 			attrs := map[string]string{
 				"cite": xhtml.TextContent(tbl.Value("attribution")),
-				"side": side,
+				"side": labelSide(label),
 			}
 			maps.DeleteFunc(attrs, func(k, v string) bool {
 				return v == ""
@@ -580,6 +619,11 @@ func createIntermediateDoc(docHTML *html.Node) (
 			tbl.RemoveFromParent()
 		}
 	}
+	if openGroup != "" {
+		warnings = append(warnings, fmt.Sprintf(
+			"%s has no end table, so it was closed after its last photo", openGroup))
+		closeGroup()
+	}
 
 	intermediateDoc = must.Get(blocko.Minify(xhtml.ToBuffer(docHTML)))
 
@@ -630,6 +674,32 @@ func createIntermediateDoc(docHTML *html.Node) (
 	return
 }
 
+var groupShortcodes = map[string]string{
+	"gallery":      "photo-slider",
+	"side-by-side": "side-by-side",
+}
+
+func followsNode(prev, n *html.Node) bool {
+	for sib := n.PrevSibling; sib != nil; sib = sib.PrevSibling {
+		if sib == prev {
+			return true
+		}
+		if !stringx.IsWhitespace(xhtml.TextContent(sib)) {
+			return false
+		}
+	}
+	return false
+}
+
+func labelSide(label string) string {
+	for _, side := range []string{"left", "right"} {
+		if strings.HasSuffix(label, side) {
+			return side
+		}
+	}
+	return ""
+}
+
 func markdownify(n *html.Node) string {
 	n = xhtml.Clone(n)
 	blocko.MergeSiblings(n)
@@ -653,11 +723,13 @@ func processImage(rows tableaux.Cells, kind string) (imageEmbed *db.EmbedImage) 
 			xhtml.TextContent(rows.Value("description")),
 			xhtml.TextContent(rows.Value("alt")),
 		),
-		Width:  width,
-		Height: height,
-		Kind:   kind,
-		Focus:  xhtml.TextContent(rows.Value("focus")),
-		Path:   xhtml.TextContent(rows.Value("path")),
+		Width:        width,
+		Height:       height,
+		Kind:         kind,
+		Focus:        xhtml.TextContent(rows.Value("focus")),
+		Path:         xhtml.TextContent(rows.Value("path")),
+		Size:         xhtml.TextContent(rows.Value("size")),
+		CaptionStyle: strings.ToLower(xhtml.TextContent(rows.Value("caption style"))),
 	}
 }
 
