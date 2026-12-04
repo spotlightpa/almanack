@@ -464,6 +464,27 @@ func createIntermediateDoc(docHTML *html.Node) (
 			tbl.ReplaceWith(container)
 			xhtml.UnnestChildren(container)
 
+		case "pull-quote", "pull-quote-left", "pull-quote-right",
+			"pullquote", "pullquote-left", "pullquote-right":
+			quote := strings.TrimSpace(xhtml.TextContent(tbl.Value("quote")))
+			if quote == "" {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: missing pull quote", tableN))
+				break
+			}
+			_, side, _ := strings.Cut(label, "quote-")
+			attrs := map[string]string{
+				"cite": xhtml.TextContent(tbl.Value("attribution")),
+				"side": side,
+			}
+			maps.DeleteFunc(attrs, func(k, v string) bool {
+				return v == ""
+			})
+			s := shortcode.New("featured/pullquote", stringx.FlattenMap(attrs)...) +
+				html.EscapeString(quote) +
+				"{{</featured/pullquote>}}"
+			tbl.ReplaceWith(newDataTag(dtSpotlightText, s))
+
 		case "metadata", "info":
 			processMetadata(tbl.Cells, &metadata)
 			tbl.RemoveFromParent()
