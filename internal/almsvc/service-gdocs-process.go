@@ -433,6 +433,37 @@ func createIntermediateDoc(docHTML *html.Node) (
 				}
 			}
 
+		case "vertical-video", "vertical-video-left", "vertical-video-right":
+			attrs := map[string]string{
+				"url":         strings.TrimSpace(xhtml.TextContent(tbl.Value("url"))),
+				"description": xhtml.TextContent(tbl.Value("description")),
+				"caption":     xhtml.TextContent(tbl.Value("caption")),
+				"credit":      xhtml.TextContent(tbl.Value("credit")),
+			}
+			if align, ok := strings.CutPrefix(label, "vertical-video-"); ok {
+				attrs["align"] = align
+			}
+			maps.DeleteFunc(attrs, func(k, v string) bool {
+				return v == ""
+			})
+			if attrs["url"] == "" {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: missing video URL", tableN))
+				break
+			}
+			container := xhtml.New("div")
+			container.AppendChild(newDataTag(dtSpotlightText,
+				shortcode.New("vertical-video", stringx.FlattenMap(attrs)...)))
+			div := xhtml.New("div")
+			p := xhtml.New("p")
+			a := xhtml.New("a", "href", attrs["url"])
+			xhtml.AppendText(a, "Watch the video")
+			p.AppendChild(a)
+			div.AppendChild(p)
+			container.AppendChild(newDataTag(dtPartnerText, xhtml.InnerHTMLBlocks(div)))
+			tbl.ReplaceWith(container)
+			xhtml.UnnestChildren(container)
+
 		case "metadata", "info":
 			processMetadata(tbl.Cells, &metadata)
 			tbl.RemoveFromParent()
