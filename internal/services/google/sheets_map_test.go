@@ -142,3 +142,22 @@ func TestMapPageCredits(t *testing.T) {
 	be.False(strings.Contains(be.OK(toMarkdown(&MapPage{Slug: "x"}, "")), "featured/footer"))
 	be.True(strings.HasSuffix(be.OK(toMarkdown(&MapPage{Slug: "x"}, "Story text")), "Story text\n{{<featured/footer>}}\n{{</featured/footer>}}\n"))
 }
+
+func TestMapPageHeadlineOverrides(t *testing.T) {
+	be := assert.FailsNow(t)
+	page := MapPage{
+		Slug:        "reading-map",
+		Headline:    "Find Your District",
+		LinkTitle:   "Find Your Reading City Council District",
+		SEOHeadline: "Reading City Council District Map",
+	}
+	md := be.OK(toMarkdown(&page, ""))
+	be.True(strings.Contains(md, `title = "Find Your District"`)).
+		True(strings.Contains(md, `linktitle = "Find Your Reading City Council District"`)).
+		True(strings.Contains(md, `title-tag = "Reading City Council District Map"`))
+
+	page = MapPage{Slug: "reading-map", Headline: "Find Your District"}
+	md = be.OK(toMarkdown(&page, ""))
+	be.True(strings.Contains(md, `title-tag = "Find Your District"`)).
+		False(strings.Contains(md, "linktitle"))
+}
