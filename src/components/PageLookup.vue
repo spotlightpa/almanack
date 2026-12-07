@@ -28,11 +28,13 @@ async function lookup(fullurl) {
 const { apiState, computedObj } = watchAPI(() => url.value, lookup);
 
 const invisible = computedObj((page) => {
-  let name = page.file_path.match(/content\/(news|statecollege)\//)
-    ? "news-page"
-    : null;
+  let name;
+  if (page.file_path.match(/content\/(news|statecollege|berks)\//))
+    name = "news-page";
+  else if (page.file_path.match(/content\/(topics|series)\//))
+    name = "taxonomy-page";
   if (!name) {
-    apiState.error.value = { message: "No admin associate with page." };
+    apiState.error.value = { message: "No admin associated with page." };
     return;
   }
 
