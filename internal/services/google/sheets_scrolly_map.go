@@ -1,6 +1,7 @@
 package google
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -17,6 +18,8 @@ type ScrollyMapPage struct {
 	Slug                   string
 	Section                string
 	Headline               string
+	LinkTitle              string
+	SEOHeadline            string
 	Eyebrow                string
 	Dek                    string
 	Byline                 string
@@ -165,11 +168,12 @@ func (m *ScrollyMapPage) Frontmatter() map[string]any {
 		"internal-id":       m.InternalID,
 		"kicker":            m.Kicker,
 		"layout":            "scrolly-map",
+		"linktitle":         m.LinkTitle,
 		"published":         m.PublishedAt,
 		"slug":              m.Slug,
 		"suppress-ads":      true,
 		"title":             m.Headline,
-		"title-tag":         m.Headline,
+		"title-tag":         cmp.Or(m.SEOHeadline, m.Headline),
 		"topics":            m.Topics,
 	}
 }
@@ -357,6 +361,8 @@ func sheetToScrollyMapPage(doc *spreadsheet.Spreadsheet) (*ScrollyMapPage, error
 		Slug:                   slug,
 		Section:                hdr.Field("Section"),
 		Headline:               hdr.Field("Headline"),
+		LinkTitle:              hdr.Field("Link To As"),
+		SEOHeadline:            hdr.Field("SEO Headline"),
 		Eyebrow:                hdr.Field("Eyebrow"),
 		Dek:                    hdr.Field("Deck"),
 		Byline:                 hdr.Field("Author"),

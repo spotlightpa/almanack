@@ -20,6 +20,8 @@ type MapPage struct {
 	Slug              string
 	Section           string
 	Headline          string
+	LinkTitle         string
+	SEOHeadline       string
 	Eyebrow           string
 	Dek               string
 	Byline            string
@@ -140,11 +142,12 @@ func (m *MapPage) Frontmatter() map[string]any {
 		"internal-id":       m.InternalID,
 		"kicker":            m.Kicker,
 		"layout":            "searchable-map",
+		"linktitle":         m.LinkTitle,
 		"published":         m.PublishedAt,
 		"slug":              m.Slug,
 		"suppress-ads":      true,
 		"title":             m.Headline,
-		"title-tag":         m.Headline,
+		"title-tag":         cmp.Or(m.SEOHeadline, m.Headline),
 		"topics":            m.Topics,
 	}
 }
@@ -426,6 +429,8 @@ func sheetToMapPage(doc *spreadsheet.Spreadsheet) (*MapPage, error) {
 		Slug:              slug,
 		Section:           hdr.Field("Section"),
 		Headline:          hdr.Field("Headline"),
+		LinkTitle:         hdr.Field("Link To As"),
+		SEOHeadline:       hdr.Field("SEO Headline"),
 		Eyebrow:           hdr.Field("Eyebrow"),
 		Dek:               hdr.Field("Deck"),
 		Byline:            hdr.Field("Author"),
