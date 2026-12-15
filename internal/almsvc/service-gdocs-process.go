@@ -524,6 +524,93 @@ func createIntermediateDoc(docHTML *html.Node) (
 				"{{</featured/pullquote>}}"
 			tbl.ReplaceWith(newDataTag(dtSpotlightText, s))
 
+		case "sidebar", "sidebar left", "sidebar right":
+			body := strings.TrimSpace(markdownify(tbl.ValueOrNext("body")))
+			if body == "" {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: missing sidebar body", tableN))
+				break
+			}
+			hed := cmp.Or(
+				xhtml.TextContent(tbl.Value("hed")),
+				xhtml.TextContent(tbl.Value("heading")),
+			)
+			attrs := map[string]string{
+				"hed":  hed,
+				"side": labelSide(label),
+			}
+			maps.DeleteFunc(attrs, func(k, v string) bool {
+				return v == ""
+			})
+			container := xhtml.New("div")
+			container.AppendChild(newDataTag(dtSpotlightText,
+				shortcode.New("sidebar-box", stringx.FlattenMap(attrs)...)+
+					"\n"+body+"\n{{</sidebar-box>}}"))
+			div := xhtml.New("div")
+			div.AppendChild(xhtml.New("hr"))
+			if hed != "" {
+				h3 := xhtml.New("h3")
+				xhtml.AppendText(h3, hed)
+				div.AppendChild(h3)
+			}
+			xhtml.AdoptChildren(div, xhtml.Clone(tbl.ValueOrNext("body")))
+			div.AppendChild(xhtml.New("hr"))
+			container.AppendChild(newDataTag(dtPartnerText, xhtml.InnerHTMLBlocks(div)))
+			tbl.ReplaceWith(container)
+			xhtml.UnnestChildren(container)
+
+		case "timeline", "chronology":
+			var hed string
+			var buf strings.Builder
+			div := xhtml.New("div")
+			div.AppendChild(xhtml.New("hr"))
+			for _, row := range tbl.Cells[1:] {
+				if len(row) < 2 {
+					continue
+				}
+				key := strings.TrimSpace(xhtml.TextContent(row[0]))
+				switch strings.ToLower(key) {
+				case "hed", "heading":
+					hed = strings.TrimSpace(xhtml.TextContent(row[1]))
+					continue
+				case "date":
+					continue
+				}
+				event := strings.TrimSpace(markdownify(row[1]))
+				if key == "" || event == "" {
+					continue
+				}
+				buf.WriteString(shortcode.New("timeline-item", "date", key))
+				buf.WriteString("\n" + event + "\n{{</timeline-item>}}\n")
+				p := xhtml.New("p")
+				b := xhtml.New("strong")
+				xhtml.AppendText(b, key)
+				p.AppendChild(b)
+				div.AppendChild(p)
+				xhtml.AdoptChildren(div, xhtml.Clone(row[1]))
+			}
+			if buf.Len() == 0 {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: timeline has no entries", tableN))
+				break
+			}
+			if hed != "" {
+				h3 := xhtml.New("h3")
+				xhtml.AppendText(h3, hed)
+				div.InsertBefore(h3, div.FirstChild.NextSibling)
+			}
+			div.AppendChild(xhtml.New("hr"))
+			var attrs []string
+			if hed != "" {
+				attrs = []string{"hed", hed}
+			}
+			container := xhtml.New("div")
+			container.AppendChild(newDataTag(dtSpotlightText,
+				shortcode.New("timeline", attrs...)+"\n"+buf.String()+"{{</timeline>}}"))
+			container.AppendChild(newDataTag(dtPartnerText, xhtml.InnerHTMLBlocks(div)))
+			tbl.ReplaceWith(container)
+			xhtml.UnnestChildren(container)
+
 		case "metadata", "info":
 			processMetadata(tbl.Cells, &metadata)
 			tbl.RemoveFromParent()
