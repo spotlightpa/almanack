@@ -812,6 +812,7 @@ func processMetadata(rows tableaux.Cells, metadata *db.GDocsMetadata) {
 	metadata.Eyebrow = cmp.Or(
 		xhtml.TextContent(rows.Value("eyebrow")),
 		xhtml.TextContent(rows.Value("kicker")),
+		xhtml.TextContent(rows.Value("topic")),
 	)
 
 	metadata.LedeImage = cmp.Or(
