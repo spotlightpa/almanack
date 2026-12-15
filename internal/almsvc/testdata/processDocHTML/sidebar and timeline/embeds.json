@@ -1,1 +1,17 @@
-null
+[
+  {
+    "n": 1,
+    "type": "partner-embed",
+    "value": "<script src=\"https://www.spotlightpa.org/embed.js\" async></script><div data-spl-embed-version=\"1\" data-spl-src=\"https://www.spotlightpa.org/embeds/sidebar/?hed=What+is+shared+governance%3F&amp;p=A+model+where+faculty+help+make+decisions.&amp;li=Faculty+Senate&amp;li=Board+of+Trustees\"></div>"
+  },
+  {
+    "n": 2,
+    "type": "partner-embed",
+    "value": "<script src=\"https://www.spotlightpa.org/embed.js\" async></script><div data-spl-embed-version=\"1\" data-spl-src=\"https://www.spotlightpa.org/embeds/sidebar/?p=A+short+linked+note.\"></div>"
+  },
+  {
+    "n": 3,
+    "type": "partner-embed",
+    "value": "<script src=\"https://www.spotlightpa.org/embed.js\" async></script><div data-spl-embed-version=\"1\" data-spl-src=\"https://www.spotlightpa.org/embeds/sidebar/?type=timeline&amp;hed=How+we+got+here&amp;date=Jan.+2025&amp;event=Penn+State+announces+a+campus+review.&amp;date=May+2025&amp;event=Trustees+vote+to+close+seven+campuses.\"></div>"
+  }
+]

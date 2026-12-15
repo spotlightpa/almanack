@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"iter"
 	"maps"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -546,24 +547,28 @@ func createIntermediateDoc(docHTML *html.Node) (
 			container.AppendChild(newDataTag(dtSpotlightText,
 				shortcode.New("sidebar-box", stringx.FlattenMap(attrs)...)+
 					"\n"+body+"\n{{</sidebar-box>}}"))
-			div := xhtml.New("div")
-			div.AppendChild(xhtml.New("hr"))
-			if hed != "" {
-				h3 := xhtml.New("h3")
-				xhtml.AppendText(h3, hed)
-				div.AppendChild(h3)
+			query := []string{"hed", hed}
+			for el := tbl.ValueOrNext("body").FirstChild; el != nil; el = el.NextSibling {
+				switch el.DataAtom {
+				case atom.Ul, atom.Ol:
+					for li := range xhtml.SelectAll(el, xhtml.WithAtom(atom.Li)) {
+						query = append(query, "li", strings.TrimSpace(xhtml.TextContent(li)))
+					}
+				default:
+					if text := strings.TrimSpace(xhtml.TextContent(el)); text != "" {
+						query = append(query, "p", text)
+					}
+				}
 			}
-			xhtml.AdoptChildren(div, xhtml.Clone(tbl.ValueOrNext("body")))
-			div.AppendChild(xhtml.New("hr"))
-			container.AppendChild(newDataTag(dtPartnerText, xhtml.InnerHTMLBlocks(div)))
+			embeds.Append(db.PartnerRawEmbedTag, sidebarEmbedCode(query))
+			container.AppendChild(newDataTag(dtDBEmbed, dbEmbedToString(embeds.Last())))
 			tbl.ReplaceWith(container)
 			xhtml.UnnestChildren(container)
 
 		case "timeline", "chronology":
 			var hed string
 			var buf strings.Builder
-			div := xhtml.New("div")
-			div.AppendChild(xhtml.New("hr"))
+			var query []string
 			for _, row := range tbl.Cells[1:] {
 				if len(row) < 2 {
 					continue
@@ -582,24 +587,15 @@ func createIntermediateDoc(docHTML *html.Node) (
 				}
 				buf.WriteString(shortcode.New("timeline-item", "date", key))
 				buf.WriteString("\n" + event + "\n{{</timeline-item>}}\n")
-				p := xhtml.New("p")
-				b := xhtml.New("strong")
-				xhtml.AppendText(b, key)
-				p.AppendChild(b)
-				div.AppendChild(p)
-				xhtml.AdoptChildren(div, xhtml.Clone(row[1]))
+				query = append(query,
+					"date", key,
+					"event", strings.TrimSpace(xhtml.TextContent(row[1])))
 			}
 			if buf.Len() == 0 {
 				tbl.RemoveFromParent()
 				warnings = append(warnings, fmt.Sprintf("Table #%d: timeline has no entries", tableN))
 				break
 			}
-			if hed != "" {
-				h3 := xhtml.New("h3")
-				xhtml.AppendText(h3, hed)
-				div.InsertBefore(h3, div.FirstChild.NextSibling)
-			}
-			div.AppendChild(xhtml.New("hr"))
 			var attrs []string
 			if hed != "" {
 				attrs = []string{"hed", hed}
@@ -607,7 +603,9 @@ func createIntermediateDoc(docHTML *html.Node) (
 			container := xhtml.New("div")
 			container.AppendChild(newDataTag(dtSpotlightText,
 				shortcode.New("timeline", attrs...)+"\n"+buf.String()+"{{</timeline>}}"))
-			container.AppendChild(newDataTag(dtPartnerText, xhtml.InnerHTMLBlocks(div)))
+			query = append([]string{"type", "timeline", "hed", hed}, query...)
+			embeds.Append(db.PartnerRawEmbedTag, sidebarEmbedCode(query))
+			container.AppendChild(newDataTag(dtDBEmbed, dbEmbedToString(embeds.Last())))
 			tbl.ReplaceWith(container)
 			xhtml.UnnestChildren(container)
 
@@ -776,6 +774,18 @@ func followsNode(prev, n *html.Node) bool {
 		}
 	}
 	return false
+}
+
+func sidebarEmbedCode(query []string) string {
+	pairs := make([]string, 0, len(query)/2)
+	for i := 0; i+1 < len(query); i += 2 {
+		if query[i+1] != "" {
+			pairs = append(pairs, url.QueryEscape(query[i])+"="+url.QueryEscape(query[i+1]))
+		}
+	}
+	src := "https://www.spotlightpa.org/embeds/sidebar/?" + strings.Join(pairs, "&")
+	return `<script src="https://www.spotlightpa.org/embed.js" async></script>` +
+		`<div data-spl-embed-version="1" data-spl-src="` + html.EscapeString(src) + `"></div>`
 }
 
 func labelSide(label string) string {

@@ -171,6 +171,7 @@ func replaceSpotlightShortcodes(s string) string {
 			"embeds/cta",
 			"embeds/donate",
 			"embeds/newsletter",
+			"embeds/stories",
 			"embeds/tips",
 		}, tag) {
 			return s
