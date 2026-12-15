@@ -218,6 +218,11 @@ func convertEl(n *html.Node, el *docs.StructuralElement, listInfo map[string]str
 			inner.AppendChild(timestamp)
 		}
 
+		if dropdown := subel.Dropdown; dropdown != nil && dropdown.DropdownProperties != nil {
+			inner := xhtml.LastChildOrNew(n, blockType)
+			xhtml.AppendText(inner, dropdown.DropdownProperties.DisplayValue)
+		}
+
 		if subel.TextRun == nil {
 			continue
 		}

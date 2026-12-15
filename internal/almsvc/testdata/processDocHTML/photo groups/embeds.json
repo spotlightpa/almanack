@@ -1,0 +1,68 @@
+[
+  {
+    "n": 1,
+    "type": "image",
+    "value": {
+      "path": "2026/12/test-1.jpeg",
+      "credit": "Spotlight PA",
+      "caption": "Caption 1",
+      "description": "Test photo 1",
+      "width": 0,
+      "height": 0,
+      "kind": "gallery"
+    }
+  },
+  {
+    "n": 2,
+    "type": "image",
+    "value": {
+      "path": "2026/12/test-2.jpeg",
+      "credit": "Spotlight PA",
+      "caption": "Caption 2",
+      "description": "Test photo 2",
+      "width": 0,
+      "height": 0,
+      "kind": "gallery"
+    }
+  },
+  {
+    "n": 3,
+    "type": "image",
+    "value": {
+      "path": "2026/12/test-3.jpeg",
+      "credit": "Spotlight PA",
+      "caption": "Caption 3",
+      "description": "Test photo 3",
+      "width": 0,
+      "height": 0,
+      "kind": "side-by-side"
+    }
+  },
+  {
+    "n": 4,
+    "type": "image",
+    "value": {
+      "path": "2026/12/test-4.jpeg",
+      "credit": "Spotlight PA",
+      "caption": "Caption 4",
+      "description": "Test photo 4",
+      "width": 0,
+      "height": 0,
+      "kind": "side-by-side"
+    }
+  },
+  {
+    "n": 5,
+    "type": "image",
+    "value": {
+      "path": "2026/12/test-5.jpeg",
+      "credit": "Spotlight PA",
+      "caption": "Caption 5",
+      "description": "Test photo 5",
+      "width": 0,
+      "height": 0,
+      "kind": "all",
+      "caption_style": "overlay"
+    }
+  }
+]

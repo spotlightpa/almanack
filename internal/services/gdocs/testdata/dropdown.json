@@ -1,0 +1,272 @@
+{
+ "documentId": "dropdown-test",
+ "title": "Dropdown test",
+ "body": {
+  "content": [
+   {
+    "paragraph": {
+     "elements": [
+      {
+       "textRun": {
+        "content": "Before the table.\n",
+        "textStyle": {}
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   },
+   {
+    "table": {
+     "rows": 4,
+     "columns": 2,
+     "tableRows": [
+      {
+       "tableCells": [
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "metadata\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 2
+         }
+        },
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        }
+       ]
+      },
+      {
+       "tableCells": [
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "Hed\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        },
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "Penn State faculty say morale is low\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        }
+       ]
+      },
+      {
+       "tableCells": [
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "URL\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        },
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "faculty-shared-governance\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        }
+       ]
+      },
+      {
+       "tableCells": [
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "textRun": {
+               "content": "Topic\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        },
+        {
+         "content": [
+          {
+           "paragraph": {
+            "elements": [
+             {
+              "dropdown": {
+               "dropdownId": "kix.dd1",
+               "dropdownProperties": {
+                "displayValue": "Penn State",
+                "dropdownDefinitionId": "kix.topics",
+                "selectedOptionId": "kix.opt3"
+               }
+              }
+             },
+             {
+              "textRun": {
+               "content": "\n",
+               "textStyle": {}
+              }
+             }
+            ],
+            "paragraphStyle": {
+             "namedStyleType": "NORMAL_TEXT"
+            }
+           }
+          }
+         ],
+         "tableCellStyle": {
+          "rowSpan": 1,
+          "columnSpan": 1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "paragraph": {
+     "elements": [
+      {
+       "textRun": {
+        "content": "The topic is ",
+        "textStyle": {}
+       }
+      },
+      {
+       "dropdown": {
+        "dropdownId": "kix.dd1",
+        "dropdownProperties": {
+         "displayValue": "Education",
+         "dropdownDefinitionId": "kix.topics",
+         "selectedOptionId": "kix.opt3"
+        }
+       }
+      },
+      {
+       "textRun": {
+        "content": " in this sentence.\n",
+        "textStyle": {}
+       }
+      }
+     ],
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     }
+    }
+   }
+  ]
+ }
+}

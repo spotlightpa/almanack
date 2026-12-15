@@ -2,25 +2,27 @@
 import { ref } from "vue";
 
 import { sendGAEvent } from "@/utils/google-analytics.js";
+import { stripHTML } from "@/utils/strip-html.ts";
 import { formatDate, formatDateTime } from "@/utils/time-format.ts";
 
 defineProps({
   article: Object,
 });
 
-const isShowingHTML = ref(false);
+const showing = ref("rich");
 const richTextArea = ref(null);
 const htmlArea = ref(null);
+const strippedArea = ref(null);
 
 function showRichText() {
-  isShowingHTML.value = false;
+  showing.value = "rich";
   sendGAEvent({
     eventCategory: "ArticleDetails interaction",
     eventAction: "Show Rich Text",
   });
 }
 function copyRichText() {
-  isShowingHTML.value = false;
+  showing.value = "rich";
   richTextArea.value.copy();
   sendGAEvent({
     eventCategory: "ArticleDetails interaction",
@@ -28,18 +30,33 @@ function copyRichText() {
   });
 }
 function showHTML() {
-  isShowingHTML.value = true;
+  showing.value = "html";
   sendGAEvent({
     eventCategory: "ArticleDetails interaction",
     eventAction: "Show HTML",
   });
 }
 function copyHTML() {
-  isShowingHTML.value = true;
+  showing.value = "html";
   htmlArea.value.copy();
   sendGAEvent({
     eventCategory: "ArticleDetails interaction",
     eventAction: "Copy HTML",
+  });
+}
+function showStripped() {
+  showing.value = "stripped";
+  sendGAEvent({
+    eventCategory: "ArticleDetails interaction",
+    eventAction: "Show Stripped-Down",
+  });
+}
+function copyStripped() {
+  showing.value = "stripped";
+  strippedArea.value.copy();
+  sendGAEvent({
+    eventCategory: "ArticleDetails interaction",
+    eventAction: "Copy Stripped-Down",
   });
 }
 </script>
@@ -199,18 +216,55 @@ function copyHTML() {
           </button>
         </div>
       </div>
+      <div class="level-item">
+        <div class="buttons has-addons">
+          <button
+            class="button is-light has-text-weight-semibold"
+            type="button"
+            @click="showStripped()"
+          >
+            <span class="icon">
+              <font-awesome-icon
+                :icon="['fas', 'file-invoice']"
+              ></font-awesome-icon>
+            </span>
+            <span> View Stripped-Down </span>
+          </button>
+          <button
+            class="button is-primary has-text-weight-semibold"
+            type="button"
+            @click="copyStripped()"
+          >
+            <span class="icon">
+              <font-awesome-icon :icon="['far', 'copy']"></font-awesome-icon>
+            </span>
+            <span> Copy Stripped-Down </span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <CopyTextarea v-show="!isShowingHTML" ref="richTextArea" size="height-50vh">
+  <CopyTextarea
+    v-show="showing === 'rich'"
+    ref="richTextArea"
+    size="height-50vh"
+  >
     <div class="content" v-html="article.gdocs.rich_text"></div>
   </CopyTextarea>
   <CopyTextarea
-    v-show="isShowingHTML"
+    v-show="showing === 'html'"
     ref="htmlArea"
     size="is-small height-50vh"
   >
     <div class="pre-wrap" v-text="article.gdocs.raw_html"></div>
+  </CopyTextarea>
+  <CopyTextarea
+    v-show="showing === 'stripped'"
+    ref="strippedArea"
+    size="height-50vh"
+  >
+    <div class="content" v-html="stripHTML(article.gdocs.rich_text)"></div>
   </CopyTextarea>
 </template>
 

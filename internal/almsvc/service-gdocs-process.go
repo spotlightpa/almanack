@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"iter"
 	"maps"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -341,6 +342,13 @@ func createIntermediateDoc(docHTML *html.Node) (
 ) {
 	// Now collect the embeds array and metadata
 	tableN := 0
+	var openGroup string
+	var groupTail *html.Node
+	closeGroup := func() {
+		closer := newDataTag(dtSpotlightText, "{{</"+groupShortcodes[openGroup]+">}}")
+		groupTail.Parent.InsertBefore(closer, groupTail.NextSibling)
+		openGroup = ""
+	}
 	for tbl := range tableaux.Tables(docHTML) {
 		tableN++
 		switch label := tbl.Label(); label {
@@ -417,6 +425,14 @@ func createIntermediateDoc(docHTML *html.Node) (
 			default:
 				kind = "all"
 			}
+			if openGroup != "" && !followsNode(groupTail, tbl.Node) {
+				warnings = append(warnings, fmt.Sprintf(
+					"Table #%d: %s has no end table, so it was closed before this photo", tableN, openGroup))
+				closeGroup()
+			}
+			if openGroup != "" && kind == "all" {
+				kind = openGroup
+			}
 			imageEmbed := processImage(tbl.Cells, kind)
 			if imageEmbed.Path == "" {
 				tbl.RemoveFromParent()
@@ -431,7 +447,167 @@ func createIntermediateDoc(docHTML *html.Node) (
 				if kind == "spl" {
 					embeds.DropLast()
 				}
+				if kind == openGroup {
+					groupTail = data
+				}
 			}
+
+		case "gallery", "side by side", "side-by-side":
+			if openGroup != "" {
+				warnings = append(warnings, fmt.Sprintf(
+					"Table #%d: %s starts before the previous %s ends", tableN, label, openGroup))
+				closeGroup()
+			}
+			openGroup = strings.ReplaceAll(label, " ", "-")
+			groupTail = newDataTag(dtSpotlightText, "{{<"+groupShortcodes[openGroup]+">}}")
+			tbl.ReplaceWith(groupTail)
+
+		case "end gallery", "end side by side", "end side-by-side":
+			group := strings.ReplaceAll(strings.TrimPrefix(label, "end "), " ", "-")
+			if group != openGroup {
+				warnings = append(warnings, fmt.Sprintf(
+					"Table #%d: %s has no matching start table", tableN, label))
+				tbl.RemoveFromParent()
+				break
+			}
+			tbl.RemoveFromParent()
+			closeGroup()
+
+		case "vertical video", "vertical video left", "vertical video right",
+			"vertical-video", "vertical-video-left", "vertical-video-right":
+			attrs := map[string]string{
+				"url":         strings.TrimSpace(xhtml.TextContent(tbl.Value("url"))),
+				"description": xhtml.TextContent(tbl.Value("description")),
+				"caption":     xhtml.TextContent(tbl.Value("caption")),
+				"credit":      xhtml.TextContent(tbl.Value("credit")),
+			}
+			attrs["align"] = labelSide(label)
+			maps.DeleteFunc(attrs, func(k, v string) bool {
+				return v == ""
+			})
+			if attrs["url"] == "" {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: missing video URL", tableN))
+				break
+			}
+			container := xhtml.New("div")
+			container.AppendChild(newDataTag(dtSpotlightText,
+				shortcode.New("vertical-video", stringx.FlattenMap(attrs)...)))
+			div := xhtml.New("div")
+			p := xhtml.New("p")
+			a := xhtml.New("a", "href", attrs["url"])
+			xhtml.AppendText(a, "Watch the video")
+			p.AppendChild(a)
+			div.AppendChild(p)
+			container.AppendChild(newDataTag(dtPartnerText, xhtml.InnerHTMLBlocks(div)))
+			tbl.ReplaceWith(container)
+			xhtml.UnnestChildren(container)
+
+		case "pull quote", "pull quote left", "pull quote right",
+			"pull-quote", "pull-quote-left", "pull-quote-right",
+			"pullquote", "pullquote left", "pullquote right",
+			"pullquote-left", "pullquote-right":
+			quote := strings.TrimSpace(xhtml.TextContent(tbl.Value("quote")))
+			if quote == "" {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: missing pull quote", tableN))
+				break
+			}
+			attrs := map[string]string{
+				"cite": xhtml.TextContent(tbl.Value("attribution")),
+				"side": labelSide(label),
+			}
+			maps.DeleteFunc(attrs, func(k, v string) bool {
+				return v == ""
+			})
+			s := shortcode.New("featured/pullquote", stringx.FlattenMap(attrs)...) +
+				html.EscapeString(quote) +
+				"{{</featured/pullquote>}}"
+			tbl.ReplaceWith(newDataTag(dtSpotlightText, s))
+
+		case "sidebar", "sidebar left", "sidebar right":
+			body := strings.TrimSpace(markdownify(tbl.ValueOrNext("body")))
+			if body == "" {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: missing sidebar body", tableN))
+				break
+			}
+			hed := cmp.Or(
+				xhtml.TextContent(tbl.Value("hed")),
+				xhtml.TextContent(tbl.Value("heading")),
+			)
+			attrs := map[string]string{
+				"hed":  hed,
+				"side": labelSide(label),
+			}
+			maps.DeleteFunc(attrs, func(k, v string) bool {
+				return v == ""
+			})
+			container := xhtml.New("div")
+			container.AppendChild(newDataTag(dtSpotlightText,
+				shortcode.New("sidebar-box", stringx.FlattenMap(attrs)...)+
+					"\n"+body+"\n{{</sidebar-box>}}"))
+			query := []string{"hed", hed}
+			for el := tbl.ValueOrNext("body").FirstChild; el != nil; el = el.NextSibling {
+				switch el.DataAtom {
+				case atom.Ul, atom.Ol:
+					for li := range xhtml.SelectAll(el, xhtml.WithAtom(atom.Li)) {
+						query = append(query, "li", strings.TrimSpace(xhtml.TextContent(li)))
+					}
+				default:
+					if text := strings.TrimSpace(xhtml.TextContent(el)); text != "" {
+						query = append(query, "p", text)
+					}
+				}
+			}
+			embeds.Append(db.PartnerRawEmbedTag, sidebarEmbedCode(query))
+			container.AppendChild(newDataTag(dtDBEmbed, dbEmbedToString(embeds.Last())))
+			tbl.ReplaceWith(container)
+			xhtml.UnnestChildren(container)
+
+		case "timeline", "chronology":
+			var hed string
+			var buf strings.Builder
+			var query []string
+			for _, row := range tbl.Cells[1:] {
+				if len(row) < 2 {
+					continue
+				}
+				key := strings.TrimSpace(xhtml.TextContent(row[0]))
+				switch strings.ToLower(key) {
+				case "hed", "heading":
+					hed = strings.TrimSpace(xhtml.TextContent(row[1]))
+					continue
+				case "date":
+					continue
+				}
+				event := strings.TrimSpace(markdownify(row[1]))
+				if key == "" || event == "" {
+					continue
+				}
+				buf.WriteString(shortcode.New("timeline-item", "date", key))
+				buf.WriteString("\n" + event + "\n{{</timeline-item>}}\n")
+				query = append(query,
+					"date", key,
+					"event", strings.TrimSpace(xhtml.TextContent(row[1])))
+			}
+			if buf.Len() == 0 {
+				tbl.RemoveFromParent()
+				warnings = append(warnings, fmt.Sprintf("Table #%d: timeline has no entries", tableN))
+				break
+			}
+			var attrs []string
+			if hed != "" {
+				attrs = []string{"hed", hed}
+			}
+			container := xhtml.New("div")
+			container.AppendChild(newDataTag(dtSpotlightText,
+				shortcode.New("timeline", attrs...)+"\n"+buf.String()+"{{</timeline>}}"))
+			query = append([]string{"type", "timeline", "hed", hed}, query...)
+			embeds.Append(db.PartnerRawEmbedTag, sidebarEmbedCode(query))
+			container.AppendChild(newDataTag(dtDBEmbed, dbEmbedToString(embeds.Last())))
+			tbl.ReplaceWith(container)
+			xhtml.UnnestChildren(container)
 
 		case "metadata", "info":
 			processMetadata(tbl.Cells, &metadata)
@@ -528,6 +704,11 @@ func createIntermediateDoc(docHTML *html.Node) (
 			tbl.RemoveFromParent()
 		}
 	}
+	if openGroup != "" {
+		warnings = append(warnings, fmt.Sprintf(
+			"%s has no end table, so it was closed after its last photo", openGroup))
+		closeGroup()
+	}
 
 	intermediateDoc = must.Get(blocko.Minify(xhtml.ToBuffer(docHTML)))
 
@@ -578,6 +759,44 @@ func createIntermediateDoc(docHTML *html.Node) (
 	return
 }
 
+var groupShortcodes = map[string]string{
+	"gallery":      "photo-slider",
+	"side-by-side": "side-by-side",
+}
+
+func followsNode(prev, n *html.Node) bool {
+	for sib := n.PrevSibling; sib != nil; sib = sib.PrevSibling {
+		if sib == prev {
+			return true
+		}
+		if !stringx.IsWhitespace(xhtml.TextContent(sib)) {
+			return false
+		}
+	}
+	return false
+}
+
+func sidebarEmbedCode(query []string) string {
+	pairs := make([]string, 0, len(query)/2)
+	for i := 0; i+1 < len(query); i += 2 {
+		if query[i+1] != "" {
+			pairs = append(pairs, url.QueryEscape(query[i])+"="+url.QueryEscape(query[i+1]))
+		}
+	}
+	src := "https://www.spotlightpa.org/embeds/sidebar/?" + strings.Join(pairs, "&")
+	return `<script src="https://www.spotlightpa.org/embed.js" async></script>` +
+		`<div data-spl-embed-version="1" data-spl-src="` + html.EscapeString(src) + `"></div>`
+}
+
+func labelSide(label string) string {
+	for _, side := range []string{"left", "right"} {
+		if strings.HasSuffix(label, side) {
+			return side
+		}
+	}
+	return ""
+}
+
 func markdownify(n *html.Node) string {
 	n = xhtml.Clone(n)
 	blocko.MergeSiblings(n)
@@ -601,11 +820,13 @@ func processImage(rows tableaux.Cells, kind string) (imageEmbed *db.EmbedImage) 
 			xhtml.TextContent(rows.Value("description")),
 			xhtml.TextContent(rows.Value("alt")),
 		),
-		Width:  width,
-		Height: height,
-		Kind:   kind,
-		Focus:  xhtml.TextContent(rows.Value("focus")),
-		Path:   xhtml.TextContent(rows.Value("path")),
+		Width:        width,
+		Height:       height,
+		Kind:         kind,
+		Focus:        xhtml.TextContent(rows.Value("focus")),
+		Path:         xhtml.TextContent(rows.Value("path")),
+		Size:         xhtml.TextContent(rows.Value("size")),
+		CaptionStyle: strings.ToLower(xhtml.TextContent(rows.Value("caption style"))),
 	}
 }
 
@@ -688,6 +909,7 @@ func processMetadata(rows tableaux.Cells, metadata *db.GDocsMetadata) {
 	metadata.Eyebrow = cmp.Or(
 		xhtml.TextContent(rows.Value("eyebrow")),
 		xhtml.TextContent(rows.Value("kicker")),
+		xhtml.TextContent(rows.Value("topic")),
 	)
 
 	metadata.LedeImage = cmp.Or(
