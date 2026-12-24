@@ -16,7 +16,7 @@ import (
 )
 
 func Verify(secret, token string) *Claim {
-	tokens := strings.Split(token, ".")
+	tokens := strings.SplitN(token, ".", 3)
 	if len(tokens) != 3 {
 		return nil
 	}
