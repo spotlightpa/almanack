@@ -18,7 +18,7 @@ import (
 
 func TestHMACSignRequest(t *testing.T) {
 	testfile.Run(t, "testdata/req.*.raw", func(be assert.TB, match string) {
-		synctest.Test(be.TB.(*testing.T), func(t *testing.T) {
+		synctest.Test(be.T(), func(t *testing.T) {
 			be := assert.FailsNow(t)
 			in := testfile.Read(t, match)
 			buf := bufio.NewReader(strings.NewReader(in))

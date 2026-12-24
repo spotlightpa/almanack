@@ -27,7 +27,7 @@ func TestProcessGDocsDoc(t *testing.T) {
 
 	ctx := t.Context()
 	testfile.Run(t, "testdata/gdoc*", func(be assert.TB, path string) {
-		be.TB.(*testing.T).Parallel()
+		be.T().Parallel()
 		svc := almsvc.Services{
 			DB:         dbhandle,
 			Queries:    dbhandle.Queries(),
