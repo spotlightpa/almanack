@@ -9,11 +9,11 @@ import (
 	"strings"
 
 	"github.com/carlmjohnson/flowmatic"
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/crockford/v2"
 	"github.com/earthboundkid/errorx/v2"
 	"github.com/earthboundkid/resperr/v2"
 	"github.com/gabriel-vasile/mimetype"
+	"github.com/gophertools/requests/v2"
 	"github.com/spotlightpa/almanack/internal/db"
 	"github.com/spotlightpa/almanack/internal/services/google"
 	"github.com/spotlightpa/almanack/internal/utils/pgxutil"
@@ -41,7 +41,7 @@ func FetchImageURL(ctx context.Context, c *http.Client, srcurl string) (body []b
 					srcurl, ct.String()),
 				M: "URL must be an image"}
 		}).
-		ToBytesBuffer(&buf).
+		Handle(requests.ToBytesBuffer(&buf)).
 		Fetch(ctx); err != nil {
 		if resperr.StatusCode(err) != http.StatusInternalServerError {
 			return nil, "", err

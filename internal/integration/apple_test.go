@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlmjohnson/requests"
-	"github.com/carlmjohnson/requests/reqtest"
 	"github.com/earthboundkid/assert"
+	"github.com/gophertools/requests/v2"
+	"github.com/gophertools/requests/v2/reqtest"
 	"github.com/spotlightpa/almanack/internal/almlog"
 	"github.com/spotlightpa/almanack/internal/almsvc"
 	"github.com/spotlightpa/almanack/internal/services/anf"

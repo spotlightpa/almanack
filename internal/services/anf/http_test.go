@@ -9,9 +9,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/carlmjohnson/requests/reqtest"
 	"github.com/earthboundkid/assert"
 	"github.com/earthboundkid/assert/testfile"
+	"github.com/gophertools/requests/v2/reqtest"
 	"github.com/spotlightpa/almanack/internal/almlog"
 	"github.com/spotlightpa/almanack/internal/services/anf"
 )

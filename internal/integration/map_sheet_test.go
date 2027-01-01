@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/carlmjohnson/requests/reqtest"
 	"github.com/earthboundkid/assert"
+	"github.com/gophertools/requests/v2/reqtest"
 	"github.com/jackc/pgx/v5"
 	"github.com/spotlightpa/almanack/internal/almlog"
 	"github.com/spotlightpa/almanack/internal/almsvc"

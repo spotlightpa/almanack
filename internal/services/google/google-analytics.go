@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/errorx/v2"
+	"github.com/gophertools/requests/v2"
 	"github.com/spotlightpa/almanack/internal/almlog"
 	"golang.org/x/exp/collection/set"
 )

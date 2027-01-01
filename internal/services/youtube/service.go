@@ -8,9 +8,9 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/carlmjohnson/requests"
-	"github.com/carlmjohnson/requests/reqxml"
 	"github.com/earthboundkid/errorx/v2"
+	"github.com/gophertools/requests/v2"
+	"github.com/gophertools/requests/v2/reqxml"
 	"github.com/spotlightpa/almanack/internal/utils/must"
 )
 

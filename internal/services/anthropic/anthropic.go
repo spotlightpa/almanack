@@ -6,7 +6,7 @@ import (
 	"flag"
 	"net/http"
 
-	"github.com/carlmjohnson/requests"
+	"github.com/gophertools/requests/v2"
 )
 
 type Service struct {
