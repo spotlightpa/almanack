@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/carlmjohnson/requests"
+	"github.com/gophertools/requests/v2"
 )
 
 func HHMACSignRequest(req *http.Request, key, secret string, now time.Time) error {

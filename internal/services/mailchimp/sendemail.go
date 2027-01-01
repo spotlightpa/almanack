@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/errorx/v2"
 	"github.com/earthboundkid/resperr/v2"
+	"github.com/gophertools/requests/v2"
 	"github.com/spotlightpa/almanack/internal/almlog"
 )
 

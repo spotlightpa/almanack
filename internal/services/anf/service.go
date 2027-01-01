@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"net/textproto"
 
-	"github.com/carlmjohnson/requests"
+	"github.com/gophertools/requests/v2"
 )
 
 type Service struct {

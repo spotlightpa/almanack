@@ -6,8 +6,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/carlmjohnson/requests/reqtest"
 	"github.com/earthboundkid/assert"
+	"github.com/gophertools/requests/v2/reqtest"
 )
 
 func TestListDriveFiles(t *testing.T) {

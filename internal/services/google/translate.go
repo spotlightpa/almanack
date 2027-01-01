@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/carlmjohnson/requests"
+	"github.com/gophertools/requests/v2"
 )
 
 func (gsvc *Service) TranslateClient(ctx context.Context) (cl *http.Client, err error) {

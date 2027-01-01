@@ -10,10 +10,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/bytemap/v2"
 	"github.com/earthboundkid/resperr/v2"
 	"github.com/earthboundkid/xhtml"
+	"github.com/gophertools/requests/v2"
 	"golang.org/x/net/html"
 	"google.golang.org/api/docs/v1"
 	"google.golang.org/api/googleapi"

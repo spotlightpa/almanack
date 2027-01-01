@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/bytemap/v2"
 	"github.com/earthboundkid/resperr/v2"
+	"github.com/gophertools/requests/v2"
 )
 
 func (gsvc *Service) DriveClient(ctx context.Context) (cl *http.Client, err error) {
@@ -110,7 +110,7 @@ func (gsvc *Service) DownloadFile(ctx context.Context, cl *http.Client, fileID s
 	err = requests.
 		URL(u).
 		Client(cl).
-		ToBytesBuffer(&buf).
+		Handle(requests.ToBytesBuffer(&buf)).
 		Fetch(ctx)
 	return buf.Bytes(), err
 }

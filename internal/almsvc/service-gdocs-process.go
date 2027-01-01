@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/bytemap/v2"
 	"github.com/earthboundkid/errorx/v2"
 	"github.com/earthboundkid/xhtml"
+	"github.com/gophertools/requests/v2"
 	"github.com/spotlightpa/almanack/internal/almlog"
 	"github.com/spotlightpa/almanack/internal/convert/blocko"
 	"github.com/spotlightpa/almanack/internal/convert/tableaux"

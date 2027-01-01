@@ -6,9 +6,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/carlmjohnson/requests"
-	"github.com/carlmjohnson/requests/reqtest"
 	"github.com/earthboundkid/assert"
+	"github.com/gophertools/requests/v2"
+	"github.com/gophertools/requests/v2/reqtest"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/spotlightpa/almanack/internal/almapp"
 	"github.com/spotlightpa/almanack/internal/almsvc"

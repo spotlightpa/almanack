@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/carlmjohnson/requests"
 	"github.com/earthboundkid/assert"
+	"github.com/gophertools/requests/v2"
 	"github.com/spotlightpa/almanack/internal/almlog"
 	"github.com/spotlightpa/almanack/internal/almsvc"
 	"github.com/spotlightpa/almanack/internal/db"
