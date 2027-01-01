@@ -71,7 +71,7 @@ require (
 	github.com/aws/smithy-go v1.34.0 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/carlmjohnson/deque v0.23.1 // indirect
-	github.com/carlmjohnson/requests v0.26.1 // indirect
+	github.com/carlmjohnson/requests v0.26.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/earthboundkid/deque/v2 v2.24.2 // indirect
